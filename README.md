@@ -20,6 +20,21 @@ Safe, idiomatic Rust bindings for Apple's [CoreLocation](https://developer.apple
 - Xcode 16 or newer (the bridge uses macOS 15 SDK symbols behind runtime availability checks)
 - For authorization prompts in GUI apps, the relevant `NSLocation*UsageDescription` keys in your app's `Info.plist`. A binary without those keys (for example a plain `cargo run` or `cargo test` executable) can't show the prompt, so `CoreLocation` reports it as not authorized.
 
+Build a macOS binary that uses this crate with a deployment target of macOS 12.0 or later. The
+Swift bridge uses Swift concurrency. Rust builds binaries for macOS 11.0 on Apple silicon and for
+macOS 10.12 on `x86_64` by default. With these targets, the binary loads the Swift runtime
+through `@rpath` and stops at launch with an error such as
+`Library not loaded: @rpath/libswift_Concurrency.dylib`. Set `MACOSX_DEPLOYMENT_TARGET=12.0` in
+the environment, or set it for the project in `.cargo/config.toml`:
+
+```toml
+[env]
+MACOSX_DEPLOYMENT_TARGET = "12.0"
+```
+
+Cargo does not link the binary again when only this variable changes, so run `cargo clean`
+after you set it.
+
 ## Installation
 
 ```toml
